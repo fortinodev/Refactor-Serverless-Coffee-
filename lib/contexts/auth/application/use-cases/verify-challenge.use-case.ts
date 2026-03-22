@@ -16,7 +16,10 @@ export class VerifyChallengeUseCase implements VerifyChallengePort {
             return false;
         }
 
-        return challenge.verifyCode(new VerificationCode(code));
+        const verificationResult = challenge.verifyCode(new VerificationCode(code));
+        await this.challengeRepository.save(challenge);
+
+        return verificationResult;
     }
 
 }
