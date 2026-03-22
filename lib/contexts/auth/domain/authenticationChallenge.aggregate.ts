@@ -13,25 +13,38 @@ import { AuthenticationChallengePersistence, AuthenticationChallengeStatus } fro
  * enforcing business rules such as maximum attempts and expiration handling.
  */
 export class AuthenticationChallenge {
+    private readonly id: string;
+    private readonly phoneNumber: PhoneNumber;
+    private readonly code: VerificationCode;
+    private attempts: number;
+    private expiresAt: Date;
+    private status: AuthenticationChallengeStatus;
+
     private constructor(
-        private readonly id: string,
-        private readonly phoneNumber: PhoneNumber,
-        private code: VerificationCode,
-        private attempts: number,
-        private expiresAt: Date,
-        private status: AuthenticationChallengeStatus
-    ) {}
+        id: string,
+        phoneNumber: PhoneNumber,
+        code: VerificationCode,
+        attempts: number,
+        expiresAt: Date,
+        status: AuthenticationChallengeStatus
+    ) {
+        this.id = id;
+        this.phoneNumber = phoneNumber;
+        this.code = code;
+        this.attempts = attempts;
+        this.expiresAt = expiresAt;
+        this.status = status;
+    }
 
     static create(
         id: string,
         phoneNumber: PhoneNumber,
-        code: VerificationCode,
     ): AuthenticationChallenge {
 
         const authenticationChallenge = new AuthenticationChallenge(
             id, 
             phoneNumber,
-            code, 
+            VerificationCode.generate(),
             0, 
             new Date(Date.now() + 5 * 60 * 1000), 
             'pending'

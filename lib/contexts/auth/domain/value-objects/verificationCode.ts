@@ -8,6 +8,11 @@ export class VerificationCode {
         this.value = value;
     }
 
+    static generate(): VerificationCode {
+        const randomCode = Math.floor(100000 + Math.random() * 900000).toString();
+        return new VerificationCode(randomCode);
+    }
+    
     equals(userCode: VerificationCode): boolean {
         return this.value === userCode.value;
     }

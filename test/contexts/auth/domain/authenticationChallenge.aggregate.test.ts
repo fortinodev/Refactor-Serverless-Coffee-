@@ -17,14 +17,13 @@ describe('AuthenticationChallenge aggregate', () => {
     const challenge = AuthenticationChallenge.create(
       'challenge-1',
       new PhoneNumber('+5491160000000'),
-      new VerificationCode('123456'),
     );
 
     const persisted = challenge.toPersistence();
 
     expect(persisted.id).toBe('challenge-1');
     expect(persisted.phoneNumber).toBe('+5491160000000');
-    expect(persisted.code).toBe('123456');
+      expect(persisted.code).toMatch(/^\d{6}$/);
     expect(persisted.attempts).toBe(0);
     expect(persisted.status).toBe('pending');
     expect(persisted.expiresAt.toISOString()).toBe('2026-03-21T10:05:00.000Z');
@@ -33,25 +32,25 @@ describe('AuthenticationChallenge aggregate', () => {
   it('verifies with correct code and transitions to verified', () => {
     const challenge = AuthenticationChallenge.create(
       'challenge-2',
-      new PhoneNumber('+5491160000001'),
-      new VerificationCode('111111'),
+      new PhoneNumber('+5491160000001')
     );
 
-    const verified = challenge.verifyCode(new VerificationCode('111111'));
+      const generatedCode = challenge.toPersistence().code;
+      const verified = challenge.verifyCode(new VerificationCode(generatedCode));
 
     expect(verified).toBe(true);
     expect(challenge.toPersistence().status).toBe('verified');
 
-    expect(() => challenge.verifyCode(new VerificationCode('111111'))).toThrow('Challenge no longer active');
+      expect(() => challenge.verifyCode(new VerificationCode(generatedCode))).toThrow('Challenge no longer active');
   });
 
   it('increments attempts for wrong code and expires on third failure', () => {
     const challenge = AuthenticationChallenge.create(
       'challenge-3',
-      new PhoneNumber('+5491160000002'),
-      new VerificationCode('222222'),
+      new PhoneNumber('+5491160000002')
     );
 
+    const _generatedCode = challenge.toPersistence().code;
     expect(challenge.verifyCode(new VerificationCode('000000'))).toBe(false);
     expect(challenge.toPersistence().attempts).toBe(1);
     expect(challenge.toPersistence().status).toBe('pending');
@@ -64,7 +63,7 @@ describe('AuthenticationChallenge aggregate', () => {
     expect(challenge.toPersistence().attempts).toBe(3);
     expect(challenge.toPersistence().status).toBe('expired');
 
-    expect(() => challenge.verifyCode(new VerificationCode('222222'))).toThrow('Challenge no longer active');
+    expect(() => challenge.verifyCode(new VerificationCode(_generatedCode))).toThrow('Challenge no longer active');
   });
 
   it('marks challenge expired when trying to verify an expired challenge', () => {
