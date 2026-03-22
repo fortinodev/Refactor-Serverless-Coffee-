@@ -1,6 +1,17 @@
 import { PhoneNumber } from "./value-objects/phoneNumber";
 import { VerificationCode } from "./value-objects/verificationCode";
+import { AuthenticationChallengePersistence, AuthenticationChallengeStatus } from "./types/aggregate.types";
 
+/*
+ * This aggregate encapsulates the logic for managing authentication challenges, including:
+ * - Creation of new challenges
+ * - Verification of user-provided codes
+ * - Tracking of attempts and expiration
+ * - Conversion to/from persistence format
+ *
+ * It ensures that all operations related to authentication challenges are handled in a consistent manner,
+ * enforcing business rules such as maximum attempts and expiration handling.
+ */
 export class AuthenticationChallenge {
     private constructor(
         private readonly id: string,
@@ -8,7 +19,7 @@ export class AuthenticationChallenge {
         private code: VerificationCode,
         private attempts: number,
         private expiresAt: Date,
-        private status: 'pending' | 'verified' | 'expired'
+        private status: AuthenticationChallengeStatus
     ) {}
 
     static create(
@@ -29,33 +40,35 @@ export class AuthenticationChallenge {
         return authenticationChallenge;
     }
 
-    static fromPersistence(plainData: {
-        id: string,
-        phoneNumber: PhoneNumber, 
-        code: VerificationCode,
-        attempts: number, 
-        expiresAt: Date, 
-        status: 'pending' | 'verified' | 'expired'
-    }) : AuthenticationChallenge {
+    static fromPersistence(plainData: AuthenticationChallengePersistence) : AuthenticationChallenge {
+
+        const expiresAt =
+            plainData.expiresAt instanceof Date
+                ? plainData.expiresAt
+                : new Date(plainData.expiresAt);
+
+        if (Number.isNaN(expiresAt.getTime())) {
+            throw new Error('Invalid expiresAt value in persistence payload');
+        }
 
         return new AuthenticationChallenge(
             plainData.id,
-            plainData.phoneNumber,
-            plainData.code, 
+            new PhoneNumber(plainData.phoneNumber),
+            new VerificationCode(plainData.code), 
             plainData.attempts, 
-            plainData.expiresAt, 
+            expiresAt,
             plainData.status
         )
     }
 
-    toPersistence() {
+    toPersistence(): Omit<AuthenticationChallengePersistence, 'expiresAt'> & { expiresAt: Date } {
         return {
             id: this.id,
             phoneNumber: this.phoneNumber.getValueString(),
             code: this.code.getCodeString(),
             attempts: this.attempts, 
             expiresAt: this.expiresAt,
-            challengeStatus: this.status
+            status: this.status
         }
     }
 
