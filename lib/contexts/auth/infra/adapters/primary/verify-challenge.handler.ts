@@ -18,6 +18,15 @@ export const handler = async (event: any) => {
 
         const data = JSON.parse(event.body);
 
+        if (!data.id || !data.code) {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({
+                    message: "Missing required fields: id and code"
+                })
+            }
+        }
+
         const command: VerifyChallengeCommand = {
             id: data.id,
             code: data.code,
@@ -25,11 +34,21 @@ export const handler = async (event: any) => {
 
         const result = await verifyChallengeUseCase.execute(command);
 
+        if (!result) {
+            return {
+                statusCode: 404,
+                body: JSON.stringify({
+                    message: "Challenge not found or invalid code",
+                    result,
+                })
+            }
+        }
+
         return {
             statusCode: 200,
             body: JSON.stringify({
                 message: "Challenge verified successfully",
-                result: result
+                result,
             })
         }
 

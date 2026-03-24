@@ -30,7 +30,7 @@ describe('VerifyChallengeUseCase', () => {
       new PhoneNumber('+5491160000101'),
     );
 
-    const generatedCode = challenge.toPersistence().code;
+    const generatedCode = challenge.toPrimitives().code;
 
     const challengeRepository: ChallengeRepositoryPort = {
       save: jest.fn(async () => undefined),
@@ -47,6 +47,6 @@ describe('VerifyChallengeUseCase', () => {
     expect(result).toBe(true);
     expect(challengeRepository.save).toHaveBeenCalledTimes(1);
     expect(challengeRepository.save).toHaveBeenCalledWith(challenge);
-    expect(challenge.toPersistence().status).toBe('verified');
+    expect(challenge.toPrimitives().status).toBe('verified');
   });
 });

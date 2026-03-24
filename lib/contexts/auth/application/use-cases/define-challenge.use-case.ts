@@ -22,8 +22,8 @@ export class DefineChallengeUseCase implements DefineChallengePort {
         await this.challengeRepository.save(challenge);
 
         await this.notificator.sendNotification({
-            phoneNumber: challenge.toPersistence().phoneNumber,
-            code: challenge.toPersistence().code
+            phoneNumber: challenge.toPrimitives().phoneNumber,
+            code: challenge.toPrimitives().code
         });
 
         return challenge;

@@ -25,7 +25,7 @@ describe('DefineChallengeUseCase', () => {
     expect(challengeRepository.save).toHaveBeenCalledTimes(1);
     expect(notificator.sendNotification).toHaveBeenCalledTimes(1);
 
-    const persisted = challenge.toPersistence();
+    const persisted = challenge.toPrimitives();
     expect(persisted.id).toBe('challenge-application-1');
     expect(persisted.phoneNumber).toBe('+5491160000100');
     expect(persisted.code).toMatch(/^\d{6}$/);

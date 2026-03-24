@@ -1,6 +1,7 @@
 import { ChallengeRepositoryPort } from "../../../application/ports/output/challenge-repository.port";
-import { DynamoDBDocumentClient, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { AuthenticationChallenge } from "../../../domain/authenticationChallenge.aggregate";
+import { DynamoChallengeMapper } from "../../mappers/dynamo-challenge.mapper";
 
 export class DynamoChallengeRepository implements ChallengeRepositoryPort {
     private readonly dynamodb: DynamoDBDocumentClient;
@@ -12,7 +13,7 @@ export class DynamoChallengeRepository implements ChallengeRepositoryPort {
     }
 
     async save(challenge: AuthenticationChallenge): Promise<void> {
-        const item = challenge.toPersistence();
+        const item = DynamoChallengeMapper.toPersistence(challenge);
 
         await this.dynamodb.send(
             new PutCommand({
@@ -25,21 +26,19 @@ export class DynamoChallengeRepository implements ChallengeRepositoryPort {
     async findById(id: string): Promise<AuthenticationChallenge | null> {
         
         const result = await this.dynamodb.send(
-            new QueryCommand({
+            new GetCommand({
                 TableName: this.tableName,
-                KeyConditionExpression: "id = :id",
-                ExpressionAttributeValues: {
-                    ":id": id,
-                },
+                Key: { id },
             })
         );
 
-        if (!result.Items || result.Items.length === 0) {
+        if (!result.Item) {
             return null;
         }
 
-        const item = result.Items[0];
-        return AuthenticationChallenge.fromPersistence({
+        const item = result.Item;  
+
+        return DynamoChallengeMapper.toDomain({
             id: item.id,
             phoneNumber: item.phoneNumber,
             code: item.code,

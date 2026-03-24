@@ -1,6 +1,6 @@
 import { PhoneNumber } from "./value-objects/phoneNumber";
 import { VerificationCode } from "./value-objects/verificationCode";
-import { AuthenticationChallengePersistence, AuthenticationChallengeStatus } from "./types/aggregate.types";
+import { AuthenticationChallengeFromPrimitives, AuthenticationChallengeStatus, AuthenticationChallengeToPrimitives } from "./types/aggregate.types";
 
 /*
  * This aggregate encapsulates the logic for managing authentication challenges, including:
@@ -53,12 +53,9 @@ export class AuthenticationChallenge {
         return authenticationChallenge;
     }
 
-    static fromPersistence(plainData: AuthenticationChallengePersistence) : AuthenticationChallenge {
+    static fromPrimitives(plainData: AuthenticationChallengeFromPrimitives) : AuthenticationChallenge {
 
-        const expiresAt =
-            plainData.expiresAt instanceof Date
-                ? plainData.expiresAt
-                : new Date(plainData.expiresAt);
+        const expiresAt = new Date(plainData.expiresAt);
 
         if (Number.isNaN(expiresAt.getTime())) {
             throw new Error('Invalid expiresAt value in persistence payload');
@@ -74,13 +71,13 @@ export class AuthenticationChallenge {
         )
     }
 
-    toPersistence(): Omit<AuthenticationChallengePersistence, 'expiresAt'> & { expiresAt: Date } {
+    toPrimitives(): AuthenticationChallengeToPrimitives {
         return {
             id: this.id,
             phoneNumber: this.phoneNumber.getValueString(),
             code: this.code.getCodeString(),
             attempts: this.attempts, 
-            expiresAt: this.expiresAt,
+            expiresAt: this.expiresAt.toISOString(),
             status: this.status
         }
     }

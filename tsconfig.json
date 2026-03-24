@@ -17,6 +17,7 @@
     "noUnusedParameters": false,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": false,
+    "isolatedModules": true,
     "inlineSourceMap": true,
     "inlineSources": true,
     "experimentalDecorators": true,

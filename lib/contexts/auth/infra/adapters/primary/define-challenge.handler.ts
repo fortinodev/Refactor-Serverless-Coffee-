@@ -6,6 +6,7 @@ import { SNSNotificator } from "../../adapters/secondary/sns.notificator";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { SNSClient } from '@aws-sdk/client-sns';
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoChallengeMapper } from "../../mappers/dynamo-challenge.mapper";
 
 const dynamoClient = new DynamoDBClient({});
 const documentClient = DynamoDBDocumentClient.from(dynamoClient);
@@ -21,6 +22,15 @@ export const handler = async (event: any) => {
     try {
         const data = JSON.parse(event.body);
 
+        if (!data.id || !data.phoneNumber) {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({
+                    message: "Missing required fields: id and phoneNumber"
+                })
+            }
+        }
+
         const command: DefineChallengeCommand = {
             id: data.id,
             phoneNumber: data.phoneNumber,
@@ -33,7 +43,7 @@ export const handler = async (event: any) => {
             statusCode: 200,
             body: JSON.stringify({
                 message: "Challenge defined successfully",
-                result: result.toPersistence()
+                result: DynamoChallengeMapper.toPersistence(result)
             })
         }
         
