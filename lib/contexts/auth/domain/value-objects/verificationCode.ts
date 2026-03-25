@@ -9,8 +9,8 @@ export class VerificationCode {
     }
 
     static generate(): VerificationCode {
-        const randomCode = Math.floor(100000 + Math.random() * 900000).toString();
-        return new VerificationCode(randomCode);
+        const code = crypto.randomUUID().replace(/\D/g, '').slice(0, 6).padStart(6, '0');
+        return new VerificationCode(code);
     }
     
     equals(userCode: VerificationCode): boolean {

@@ -3,6 +3,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { DefineChallengeUseCase } from '../../../../../lib/contexts/auth/application/use-cases/define-challenge.use-case';
 import { ChallengeRepositoryPort } from '../../../../../lib/contexts/auth/application/ports/output/challenge-repository.port';
 import { NotificatorPort } from '../../../../../lib/contexts/auth/application/ports/output/notificator.port';
+import { CryptoIdGenerator } from '../../../../../lib/contexts/auth/infra/adapters/secondary/crypto-generator';
 
 describe('DefineChallengeUseCase', () => {
   it('creates, persists and notifies with generated verification code', async () => {
@@ -15,10 +16,11 @@ describe('DefineChallengeUseCase', () => {
       sendNotification: jest.fn(async () => undefined),
     };
 
-    const useCase = new DefineChallengeUseCase(challengeRepository, notificator);
+    const idGenerator = new CryptoIdGenerator();
+
+    const useCase = new DefineChallengeUseCase(challengeRepository, notificator, idGenerator);
 
     const challenge = await useCase.execute({
-      id: 'challenge-application-1',
       phoneNumber: '+5491160000100',
     });
 
