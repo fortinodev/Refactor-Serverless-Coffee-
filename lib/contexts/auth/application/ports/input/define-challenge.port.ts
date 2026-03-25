@@ -1,7 +1,6 @@
 import { AuthenticationChallenge } from "../../../domain/authenticationChallenge.aggregate";
 
 export interface DefineChallengeCommand {
-    id: string;
     phoneNumber: string;
 }
 

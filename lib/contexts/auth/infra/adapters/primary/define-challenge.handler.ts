@@ -7,6 +7,7 @@ import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { SNSClient } from '@aws-sdk/client-sns';
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoChallengeMapper } from "../../mappers/dynamo-challenge.mapper";
+import { CryptoIdGenerator } from "../secondary/crypto-generator";
 
 const dynamoClient = new DynamoDBClient({});
 const documentClient = DynamoDBDocumentClient.from(dynamoClient);
@@ -15,24 +16,24 @@ const snsClient = new SNSClient({});
 
 const dynamoChallengeRepository = new DynamoChallengeRepository(documentClient, tableName);
 const snsNotificator = new SNSNotificator(snsClient);
+const idGenerator = new CryptoIdGenerator();
 
-const defineChallengeUseCase = new DefineChallengeUseCase(dynamoChallengeRepository, snsNotificator);
+const defineChallengeUseCase = new DefineChallengeUseCase(dynamoChallengeRepository, snsNotificator, idGenerator);
 
 export const handler = async (event: any) => {
     try {
         const data = JSON.parse(event.body);
 
-        if (!data.id || !data.phoneNumber) {
+        if (!data.phoneNumber) {
             return {
                 statusCode: 400,
                 body: JSON.stringify({
-                    message: "Missing required fields: id and phoneNumber"
+                    message: "Missing required field: phoneNumber"
                 })
             }
         }
 
         const command: DefineChallengeCommand = {
-            id: data.id,
             phoneNumber: data.phoneNumber,
         }
 

@@ -18,7 +18,7 @@ export class ChallengeLambdas extends Construct {
         super(scope, id);
 
         this.defineChallengeLambda = new nodejs.NodejsFunction(this, "DefineChallengeLambda", {
-        functionName: "DefineChallengeLambda",
+        functionName: "DefineChallengeLambda-" + id,
         runtime: lambda.Runtime.NODEJS_22_X,
         handler: "handler",
         entry: path.join(__dirname, "./adapters/primary/define-challenge.handler.ts"),
@@ -35,7 +35,7 @@ export class ChallengeLambdas extends Construct {
         table.grantWriteData(this.defineChallengeLambda);
 
         this.verifyChallengeLambda = new nodejs.NodejsFunction(this, "VerifyChallengeLambda", {
-            functionName: "VerifyChallengeLambda",
+            functionName: "VerifyChallengeLambda-" + id,
             runtime: lambda.Runtime.NODEJS_22_X,
             handler: "handler",
             entry: path.join(__dirname, "./adapters/primary/verify-challenge.handler.ts"),
