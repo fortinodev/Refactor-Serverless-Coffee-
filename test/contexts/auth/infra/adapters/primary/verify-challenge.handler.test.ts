@@ -71,7 +71,7 @@ describe('VerifyChallengeHandler', () => {
         };
 
         // Act
-        const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+        const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
         const response = await handler(mockEvent);
         consoleSpy.mockRestore();
 

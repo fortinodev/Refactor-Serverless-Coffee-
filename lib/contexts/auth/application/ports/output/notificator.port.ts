@@ -2,7 +2,6 @@
 
 export interface sendNotificationCommand {
     phoneNumber: string;
-    code: string;
 }
 
 export interface NotificatorPort {
