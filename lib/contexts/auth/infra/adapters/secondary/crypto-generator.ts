@@ -2,7 +2,7 @@ import { IdGeneratorPort } from "../../../application/ports/output/id-generator.
 
 
 export class CryptoIdGenerator implements IdGeneratorPort {
-    generateId(): string {
+    async generateId(): Promise<string> {
         return crypto.randomUUID();
     }
 }

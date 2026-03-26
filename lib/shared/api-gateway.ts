@@ -17,10 +17,9 @@ export class ApiGateway extends Construct {
             corsPreflight: {
                 allowOrigins: ['*'],
                 allowMethods: [
-                    apigateway.CorsHttpMethod.GET,
                     apigateway.CorsHttpMethod.POST
                 ], 
-                allowHeaders: ['*'],
+                allowHeaders: ['content-type', 'authorization'],
                 maxAge: Duration.days(1),
             }
         });

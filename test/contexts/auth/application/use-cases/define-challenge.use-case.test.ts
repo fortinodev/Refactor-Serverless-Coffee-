@@ -3,7 +3,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { DefineChallengeUseCase } from '../../../../../lib/contexts/auth/application/use-cases/define-challenge.use-case';
 import { ChallengeRepositoryPort } from '../../../../../lib/contexts/auth/application/ports/output/challenge-repository.port';
 import { NotificatorPort } from '../../../../../lib/contexts/auth/application/ports/output/notificator.port';
-import { CryptoIdGenerator } from '../../../../../lib/contexts/auth/infra/adapters/secondary/crypto-generator';
+import { IdGeneratorPort } from '../../../../../lib/contexts/auth/application/ports/output/id-generator.port';
 
 describe('DefineChallengeUseCase', () => {
   it('creates, persists and notifies with generated verification code', async () => {
@@ -16,7 +16,9 @@ describe('DefineChallengeUseCase', () => {
       sendNotification: jest.fn(async () => undefined),
     };
 
-    const idGenerator = new CryptoIdGenerator();
+    const idGenerator: IdGeneratorPort = {
+      generateId: jest.fn(async () => 'challenge-application-1'),
+    };
 
     const useCase = new DefineChallengeUseCase(challengeRepository, notificator, idGenerator);
 
@@ -26,6 +28,7 @@ describe('DefineChallengeUseCase', () => {
 
     expect(challengeRepository.save).toHaveBeenCalledTimes(1);
     expect(notificator.sendNotification).toHaveBeenCalledTimes(1);
+    expect(idGenerator.generateId).toHaveBeenCalledTimes(1);
 
     const persisted = challenge.toPrimitives();
     expect(persisted.id).toBe('challenge-application-1');

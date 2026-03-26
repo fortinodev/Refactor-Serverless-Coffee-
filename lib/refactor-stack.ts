@@ -8,5 +8,10 @@ export class RefactorStack extends cdk.Stack {
     super(scope, id, props);
 
     const authContext = new AuthContext(this, 'AuthContext');
+
+    new cdk.CfnOutput(this, 'AuthApiEndpoint', {
+      value: authContext.apiGateway.apiEndpoint,
+      description: 'HTTP API endpoint for Auth challenge routes',
+    });
   }
 }

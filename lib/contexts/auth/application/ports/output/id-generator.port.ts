@@ -1,4 +1,4 @@
 
 export interface IdGeneratorPort {
-    generateId(): string;
+    generateId(): Promise<string>;
 }

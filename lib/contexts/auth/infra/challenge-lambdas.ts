@@ -4,6 +4,7 @@ import * as nodejs from "aws-cdk-lib/aws-lambda-nodejs";
 import * as dynamo from "aws-cdk-lib/aws-dynamodb";
 import path from "path";
 import { Duration } from "aws-cdk-lib";
+import { RetentionDays } from "aws-cdk-lib/aws-logs";
 
 
 export class ChallengeLambdas extends Construct {
@@ -18,11 +19,14 @@ export class ChallengeLambdas extends Construct {
         super(scope, id);
 
         this.defineChallengeLambda = new nodejs.NodejsFunction(this, "DefineChallengeLambda", {
-        functionName: "DefineChallengeLambda-" + id,
         runtime: lambda.Runtime.NODEJS_22_X,
+        architecture: lambda.Architecture.ARM_64,
+        memorySize: 256,
         handler: "handler",
         entry: path.join(__dirname, "./adapters/primary/define-challenge.handler.ts"),
         timeout: Duration.seconds(10),
+        tracing: lambda.Tracing.ACTIVE,
+        logRetention: RetentionDays.ONE_MONTH,
         environment: {
             TABLE_NAME: table.tableName
         },
@@ -35,11 +39,14 @@ export class ChallengeLambdas extends Construct {
         table.grantWriteData(this.defineChallengeLambda);
 
         this.verifyChallengeLambda = new nodejs.NodejsFunction(this, "VerifyChallengeLambda", {
-            functionName: "VerifyChallengeLambda-" + id,
             runtime: lambda.Runtime.NODEJS_22_X,
+            architecture: lambda.Architecture.ARM_64,
+            memorySize: 256,
             handler: "handler",
             entry: path.join(__dirname, "./adapters/primary/verify-challenge.handler.ts"),
             timeout: Duration.seconds(10),
+            tracing: lambda.Tracing.ACTIVE,
+            logRetention: RetentionDays.ONE_MONTH,
             environment: {
                 TABLE_NAME: table.tableName,
             },
